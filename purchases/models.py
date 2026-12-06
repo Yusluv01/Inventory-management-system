@@ -114,3 +114,7 @@ class PurchaseItem(models.Model):
     @property
     def outstanding_quantity(self):
         return self.quantity_ordered - self.quantity_received
+
+    @property
+    def line_total(self):
+        return self.quantity_ordered * self.unit_cost

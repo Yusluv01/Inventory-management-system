@@ -1,0 +1,128 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container" style="max-width: 1000px; margin: 30px auto; padding: 20px;">
+
+    <h1>Point of Sale</h1>
+    <p>Select products, enter quantities and complete the customer's payment.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 12px; margin: 10px 0; background: #e0f2fe; border-radius: 6px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <h3>Sale Items</h3>
+
+        <div id="sale-items">
+
+            <div class="sale-row" style="display: flex; gap: 12px; margin-bottom: 15px; align-items: center; flex-wrap: wrap;">
+
+                <select name="variant_id" required style="padding: 12px; flex: 2; min-width: 250px;">
+                    <option value="">Select product variant</option>
+
+                    {% for stock in variants %}
+                        <option value="{{ stock.variant.id }}">
+                            {{ stock.variant.product.name }}
+                            - {{ stock.variant.size }}
+                            - {{ stock.variant.color }}
+                            | SKU: {{ stock.variant.sku }}
+                            | Stock: {{ stock.quantity_on_hand }}
+                            | ₦{{ stock.variant.selling_price }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <input
+                    type="number"
+                    name="quantity"
+                    min="1"
+                    value="1"
+                    required
+                    placeholder="Quantity"
+                    style="padding: 12px; width: 110px;"
+                >
+
+                <button
+                    type="button"
+                    class="remove-row"
+                    style="padding: 12px; background: #fee2e2; border: none; border-radius: 5px;"
+                >
+                    Remove
+                </button>
+
+            </div>
+
+        </div>
+
+        <button
+            type="button"
+            id="add-row"
+            style="padding: 10px 16px; background: #e0f2fe; border: none; border-radius: 5px; cursor: pointer;"
+        >
+            + Add Another Product
+        </button>
+
+        <hr style="margin: 25px 0;">
+
+        <h3>Payment Information</h3>
+
+        <label for="payment_method">Payment Method</label>
+
+        <select
+            name="payment_method"
+            id="payment_method"
+            required
+            style="display: block; padding: 12px; width: 100%; max-width: 350px; margin: 10px 0 20px;"
+        >
+            <option value="">Select payment method</option>
+
+            {% for value, label in payment_methods %}
+                <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <button
+            type="submit"
+            style="padding: 14px 25px; background: #123b70; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px;"
+        >
+            Complete Sale
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+    const saleItems = document.getElementById("sale-items");
+    const addRowButton = document.getElementById("add-row");
+
+    addRowButton.addEventListener("click", function () {
+        const firstRow = saleItems.querySelector(".sale-row");
+        const newRow = firstRow.cloneNode(true);
+
+        newRow.querySelector("select").value = "";
+        newRow.querySelector('input[name="quantity"]').value = "1";
+
+        saleItems.appendChild(newRow);
+    });
+
+    saleItems.addEventListener("click", function (event) {
+        if (event.target.classList.contains("remove-row")) {
+            const rows = saleItems.querySelectorAll(".sale-row");
+
+            if (rows.length > 1) {
+                event.target.closest(".sale-row").remove();
+            }
+        }
+    });
+</script>
+
+{% endblock %}

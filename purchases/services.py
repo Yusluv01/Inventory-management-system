@@ -36,7 +36,6 @@ def place_purchase_order(purchase_id):
 
     return purchase
 
-
 @transaction.atomic
 def receive_purchase_items(purchase_id, received_quantities, user=None):
     """

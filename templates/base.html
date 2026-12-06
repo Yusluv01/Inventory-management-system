@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Fashion Store Management{% endblock %}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            color: #202431;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #171923;
+            color: white;
+            padding: 25px 15px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+            padding: 0 12px 25px;
+            border-bottom: 1px solid #343746;
+        }
+
+        .nav-links {
+            margin-top: 25px;
+        }
+
+        .nav-links a {
+            display: block;
+            color: #c5c8d3;
+            text-decoration: none;
+            padding: 13px 12px;
+            margin-bottom: 7px;
+            border-radius: 6px;
+        }
+
+        .nav-links a:hover {
+            background: #343746;
+            color: white;
+        }
+
+        .main-area {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        @media (max-width: 700px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .nav-links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+                margin-top: 15px;
+            }
+
+            .nav-links a {
+                margin: 0;
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .topbar {
+                padding: 18px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            FASHION STORE
+        </div>
+
+        <nav class="nav-links">
+
+            <a href="{% url 'dashboard:home' %}">Dashboard</a>
+
+            <a href="{% url 'inventory:stock_list' %}">Inventory</a>
+
+            <a href="{% url 'purchases:purchase_list' %}">Purchases</a>
+
+            <a href="/admin/">Administration</a>
+
+        </nav>
+
+    </aside>
+
+    <div class="main-area">
+
+        <header class="topbar">
+            <strong>Fashion Store Management</strong>
+
+            <span>
+                Welcome, {{ request.user.username }}
+            </span>
+        </header>
+
+        <main class="content">
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+</div>
+
+</body>
+</html>

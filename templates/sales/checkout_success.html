@@ -1,0 +1,106 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="max-width: 850px; margin: 40px auto; padding: 25px; background: white; border-radius: 10px;">
+
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #15803d;">Sale Completed Successfully!</h1>
+        <p>Your transaction has been recorded.</p>
+    </div>
+
+    <hr>
+
+    <h2>Sales Receipt</h2>
+
+    <p><strong>Sale Reference:</strong> {{ sale.reference }}</p>
+
+    <p><strong>Date:</strong> {{ sale.created_at|date:"d M Y, h:i A" }}</p>
+
+    <p><strong>Payment Method:</strong> {{ sale.get_payment_method_display }}</p>
+
+    <p><strong>Processed By:</strong> {{ sale.created_by|default:"Staff" }}</p>
+
+    <hr>
+
+    <h3>Items Sold</h3>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+
+            <thead>
+                <tr style="background: #f1f5f9;">
+                    <th style="padding: 12px;">Product</th>
+                    <th style="padding: 12px;">SKU</th>
+                    <th style="padding: 12px;">Quantity</th>
+                    <th style="padding: 12px;">Unit Price</th>
+                    <th style="padding: 12px;">Subtotal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in sale.items.all %}
+                    <tr>
+                        <td style="padding: 12px; border-bottom: 1px solid #ddd;">
+                            {{ item.variant.product.name }}
+                            - {{ item.variant.size }}
+                            - {{ item.variant.color }}
+                        </td>
+
+                        <td style="padding: 12px; border-bottom: 1px solid #ddd;">
+                            {{ item.variant.sku }}
+                        </td>
+
+                        <td style="padding: 12px; border-bottom: 1px solid #ddd;">
+                            {{ item.quantity }}
+                        </td>
+
+                        <td style="padding: 12px; border-bottom: 1px solid #ddd;">
+                            ₦{{ item.unit_price|floatformat:2 }}
+                        </td>
+
+                        <td style="padding: 12px; border-bottom: 1px solid #ddd;">
+                            ₦{{ item.line_total|floatformat:2 }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" style="padding: 12px;">
+                            No sale items found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    <h2 style="text-align: right; margin-top: 25px;">
+        Total: ₦{{ sale.total_amount|floatformat:2 }}
+    </h2>
+
+    <hr>
+
+    <div style="display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 25px;">
+
+        <a href="{% url 'sales:pos_checkout' %}"
+           style="background: #123b70; color: white; padding: 12px 20px; text-decoration: none; border-radius: 6px;">
+            New Sale
+        </a>
+
+        <button onclick="window.print()"
+                style="padding: 12px 20px; cursor: pointer; border: 1px solid #ccc; border-radius: 6px;">
+            Print Receipt
+        </button>
+
+        <a href="{% url 'dashboard:home' %}"
+           style="background: #e2e8f0; color: #1e293b; padding: 12px 20px; text-decoration: none; border-radius: 6px;">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

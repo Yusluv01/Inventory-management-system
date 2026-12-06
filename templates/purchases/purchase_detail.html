@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Details | Fashion Store</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .header a {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        h1 {
+            margin-top: 15px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .info-label {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .status.received {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.ordered {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status.partial {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status.cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .total-row {
+            font-weight: 700;
+            background: #f8fafc;
+        }
+
+        .total-row td:last-child {
+            color: #2563eb;
+        }
+
+        .notes {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 20px 0;
+        }
+
+        @media (max-width: 700px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    {% if messages %}
+    {% for message in messages %}
+        <div class="card">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+    <div class="header">
+        <div>
+            <a href="{% url 'purchases:purchase_list' %}">
+                ← Back to Purchases
+            </a>
+
+            <h1>Purchase Details</h1>
+
+            <p class="subtitle">
+                Reference: {{ purchase.reference }}
+            </p>
+        </div>
+
+        <div class="header">
+    <div>
+        <a href="{% url 'purchases:purchase_list' %}">
+            ← Back to Purchases
+        </a>
+
+        <h1>Purchase Details</h1>
+
+        <p class="subtitle">
+            Reference: {{ purchase.reference }}
+        </p>
+    </div>
+
+    {% if purchase.status == "DRAFT" %}
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="place_order">
+
+            <button type="submit"
+                    style="background:#2563eb;color:white;padding:12px 18px;border:0;border-radius:7px;cursor:pointer;font-weight:600;">
+                Place Purchase Order
+            </button>
+        </form>
+    {% endif %}
+
+    <span class="status {{ purchase.status|lower }}">
+        {{ purchase.get_status_display }}
+    </span>
+</div>
+
+        <span class="status {{ purchase.status|lower }}">
+            {{ purchase.get_status_display }}
+        </span>
+    </div>
+
+    <div class="card">
+        <h2>Purchase Information</h2>
+
+        <div class="info-grid">
+
+            <div>
+                <p class="info-label">Purchase Reference</p>
+                <p class="info-value">{{ purchase.reference }}</p>
+            </div>
+
+            <div>
+                <p class="info-label">Supplier</p>
+                <p class="info-value">{{ purchase.supplier.name }}</p>
+            </div>
+
+            <div>
+                <p class="info-label">Date Created</p>
+                <p class="info-value">
+                    {{ purchase.created_at|date:"d M Y, h:i A" }}
+                </p>
+            </div>
+
+            <div>
+                <p class="info-label">Expected Delivery Date</p>
+                <p class="info-value">
+                    {{ purchase.expected_date|date:"d M Y"|default:"Not specified" }}
+                </p>
+            </div>
+
+            <div>
+                <p class="info-label">Created By</p>
+                <p class="info-value">
+                    {{ purchase.created_by|default:"Not specified" }}
+                </p>
+            </div>
+
+            <div>
+                <p class="info-label">Purchase Status</p>
+                <p class="info-value">
+                    {{ purchase.get_status_display }}
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Ordered Products</h2>
+
+        {% if items %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Size</th>
+                            <th>Colour</th>
+                            <th>Quantity Ordered</th>
+                            <th>Quantity Received</th>
+                            <th>Unit Cost</th>
+                            <th>Total Cost</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td>{{ item.variant.product.name }}</td>
+
+                                <td>{{ item.variant.sku }}</td>
+
+                                <td>{{ item.variant.size|default:"-" }}</td>
+
+                                <td>{{ item.variant.color|default:"-" }}</td>
+
+                                <td>{{ item.quantity_ordered }}</td>
+
+                                <td>{{ item.quantity_received }}</td>
+
+                                <td>₦{{ item.unit_cost|floatformat:2 }}</td>
+
+                                <td>
+                                     ₦{{ item.line_total|floatformat:2 }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                        <tr class="total-row">
+                            <td colspan="7">Grand Total</td>
+                            <td>₦{{ total_cost|floatformat:2 }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty">No products have been added to this purchase.</p>
+        {% endif %}
+    </div>
+
+    {% if purchase.notes %}
+        <div class="card">
+
+    {% if receive_form %}
+        <div class="card">
+            <h2>Receive Stock</h2>
+
+            <p style="color:#64748b; margin-bottom:20px;">
+                Enter the quantities actually delivered by your supplier.
+                You can receive products in multiple deliveries.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <input type="hidden" name="action" value="receive_stock">
+
+                {% if receive_form.non_field_errors %}
+                    <div class="error">
+                        {{ receive_form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {% for field in receive_form %}
+                    <div class="field" style="margin-bottom:18px;">
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <span class="error">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <button type="submit"
+                        class="button primary">
+                    Confirm Received Stock
+                </button>
+            </form>
+        </div>
+    {% endif %}
+            <h2>Purchase Notes</h2>
+            <p class="notes">{{ purchase.notes|linebreaksbr }}</p>
+        </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

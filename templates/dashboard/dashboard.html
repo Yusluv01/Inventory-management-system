@@ -1,0 +1,266 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Fashion Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-page {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .welcome-section {
+        background: linear-gradient(120deg, #172554, #2563eb);
+        color: white;
+        padding: 32px;
+        border-radius: 16px;
+        margin-bottom: 28px;
+    }
+
+    .welcome-section h1 {
+        font-size: 27px;
+        margin-bottom: 10px;
+    }
+
+    .welcome-section p {
+        color: #dbeafe;
+        margin: 0;
+    }
+
+    .section-title {
+        font-size: 19px;
+        color: #1e293b;
+        margin: 0 0 18px;
+    }
+
+    /* Dashboard statistics */
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        width: 100%;
+        margin-bottom: 32px;
+    }
+
+    .stat-card {
+        min-width: 0;
+        background: white;
+        padding: 23px;
+        border-radius: 13px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .stat-card p {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 13px;
+    }
+
+    .stat-card h2 {
+        color: #1e293b;
+        font-size: 25px;
+        margin-bottom: 8px;
+    }
+
+    .stat-card small {
+        color: #94a3b8;
+    }
+
+    /* Store management */
+
+    .management-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        width: 100%;
+        margin-bottom: 32px;
+    }
+
+    .management-card {
+        min-width: 0;
+        display: block;
+        background: white;
+        padding: 23px;
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .management-card:hover {
+        transform: translateY(-3px);
+        border-color: #93c5fd;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .management-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: #2563eb;
+        border-radius: 11px;
+        font-size: 21px;
+        margin-bottom: 17px;
+    }
+
+    .management-card h3 {
+        color: #1e293b;
+        font-size: 16px;
+        margin-bottom: 8px;
+    }
+
+    .management-card p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Recent activity */
+
+    .activity-section {
+        width: 100%;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        padding: 24px;
+    }
+
+    .activity-section p {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    /* Responsive layout */
+
+    @media (max-width: 1000px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .management-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .stats-grid,
+        .management-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome-section {
+            padding: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <!-- Welcome section -->
+
+    <div class="welcome-section">
+        <h1>Welcome back, {{ request.user.username }}!</h1>
+        <p>Here's an overview of your fashion store operations.</p>
+    </div>
+
+
+    <!-- Store overview -->
+
+    <h2 class="section-title">Store Overview</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Products</p>
+            <h2>{{ total_products }}</h2>
+            <small>Product catalogue</small>
+        </div>
+
+        <div class="stat-card">
+            <p>Stock Units</p>
+            <h2>{{ total_stock_units }}</h2>
+            <small>Available inventory</small>
+        </div>
+
+        <div class="stat-card">
+            <p>Today's Sales</p>
+            <h2>—</h2>
+            <small>Sales performance</small>
+        </div>
+
+        <div class="stat-card">
+            <p>Low Stock Items</p>
+            <h2>{{ low_stock_items }}</h2>
+            <small>Items needing attention</small>
+        </div>
+
+    </div>
+
+
+    <!-- Store management -->
+
+    <h2 class="section-title">Store Management</h2>
+
+    <div class="management-grid">
+
+        <a href="{% url 'inventory:stock_list' %}" class="management-card">
+            <div class="management-icon">▦</div>
+            <h3>Inventory</h3>
+            <p>Monitor stock quantities and manage stock adjustments.</p>
+        </a>
+
+        <a href="{% url 'purchases:purchase_list' %}" class="management-card">
+            <div class="management-icon">📦</div>
+            <h3>Purchases</h3>
+            <p>Manage suppliers' orders and record received goods.</p>
+        </a>
+
+        <a href="{% url 'admin:products_product_changelist' %}" class="management-card">
+            <div class="management-icon">👕</div>
+            <h3>Products</h3>
+            <p>Manage clothing products, sizes, colours and prices.</p>
+        </a>
+
+        <a href="{% url 'admin:suppliers_supplier_changelist' %}" class="management-card">
+            <div class="management-icon">🏢</div>
+            <h3>Suppliers</h3>
+            <p>Manage supplier information and contact details.</p>
+        </a>
+
+        <a href="/admin/" class="management-card">
+            <div class="management-icon">⚙</div>
+            <h3>Administration</h3>
+            <p>Access the administrative tools and records.</p>
+        </a>
+
+        <div class="management-card">
+            <div class="management-icon">📊</div>
+            <h3>Reports</h3>
+            <p>Sales and inventory reports will be available here.</p>
+        </div>
+
+    </div>
+
+
+    <!-- Recent activity -->
+
+    <h2 class="section-title">Recent Activity</h2>
+
+    <div class="activity-section">
+        <p>Recent purchases, stock movements and sales activity will appear here.</p>
+    </div>
+
+</div>
+
+{% endblock %}
