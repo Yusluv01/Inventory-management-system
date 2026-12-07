@@ -5,6 +5,9 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
 from products.models import ProductVariant
 from inventory.models import StockLevel
+from django.db.models import Q
+from django.utils.dateparse import parse_date
+from django.core.paginator import Paginator
 
 from .models import Sale
 from .services import create_sale
@@ -107,4 +110,69 @@ def checkout_success(request, sale_id):
         request,
         "sales/checkout_success.html",
         {"sale": sale}
+    )
+
+@login_required
+def sales_history(request):
+
+    if not request.user.is_staff:
+        messages.error(
+            request,
+            "You do not have permission to view sales history."
+        )
+        return redirect("dashboard:home")
+
+    sales = (
+        Sale.objects
+        .select_related("created_by")
+        .prefetch_related("items")
+        .order_by("-created_at")
+    )
+
+    # Search by sale reference or staff username
+    search_query = request.GET.get("search", "").strip()
+
+    if search_query:
+        sales = sales.filter(
+            Q(reference__icontains=search_query) |
+            Q(created_by__username__icontains=search_query)
+        )
+
+    # Filter by payment method
+    payment_method = request.GET.get("payment_method", "")
+
+    if payment_method in dict(Sale.PAYMENT_METHODS):
+        sales = sales.filter(
+            payment_method=payment_method
+        )
+
+    # Filter by transaction date
+    selected_date = request.GET.get("date", "")
+    parsed_date = parse_date(selected_date)
+
+    if parsed_date:
+        sales = sales.filter(
+            created_at__date=parsed_date
+        )
+
+    # Paginate sales records (20 per page)
+    paginator = Paginator(sales, 20)
+
+    page_number = request.GET.get("page")
+
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        "sales": page_obj,
+        "page_obj": page_obj,
+        "search_query": search_query,
+        "payment_method": payment_method,
+        "selected_date": selected_date,
+        "payment_methods": Sale.PAYMENT_METHODS,
+    }
+
+    return render(
+        request,
+        "sales/sales_history.html",
+        context
     )

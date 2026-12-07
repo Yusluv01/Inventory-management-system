@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="max-width: 1200px; margin: 30px auto; padding: 20px;">
+
+    <h1>Sales History</h1>
+    <p>View, search and manage previous sales transactions.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 12px; margin: 10px 0; background: #e0f2fe; border-radius: 6px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Search and Filters -->
+    <div style="background: white; padding: 20px; border-radius: 8px; margin: 25px 0;">
+
+        <form method="GET" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: end;">
+
+            <div style="flex: 2; min-width: 200px;">
+                <label for="search"><strong>Search Sale</strong></label>
+                <input
+                    type="text"
+                    name="search"
+                    id="search"
+                    value="{{ search_query }}"
+                    placeholder="Enter sale reference or staff username"
+                    style="display: block; width: 100%; padding: 12px; margin-top: 8px; box-sizing: border-box;"
+                >
+            </div>
+
+            <div style="flex: 1; min-width: 160px;">
+                <label for="payment_method"><strong>Payment Method</strong></label>
+                <select
+                    name="payment_method"
+                    id="payment_method"
+                    style="display: block; width: 100%; padding: 12px; margin-top: 8px;"
+                >
+                    <option value="">All Methods</option>
+
+                    {% for value, label in payment_methods %}
+                        <option value="{{ value }}"
+                            {% if payment_method == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="flex: 1; min-width: 160px;">
+                <label for="date"><strong>Sale Date</strong></label>
+                <input
+                    type="date"
+                    name="date"
+                    id="date"
+                    value="{{ selected_date }}"
+                    style="display: block; width: 100%; padding: 11px; margin-top: 8px;"
+                >
+            </div>
+
+            <button
+                type="submit"
+                style="padding: 12px 22px; background: #123b70; color: white; border: none; border-radius: 5px; cursor: pointer;"
+            >
+                Search
+            </button>
+
+            <a
+                href="{% url 'sales:sales_history' %}"
+                style="padding: 12px 18px; background: #e2e8f0; color: #1e293b; text-decoration: none; border-radius: 5px;"
+            >
+                Clear
+            </a>
+
+        </form>
+
+    </div>
+
+    <!-- Sales Table -->
+    <div style="background: white; padding: 20px; border-radius: 8px; overflow-x: auto;">
+
+        <h2>Transaction Records</h2>
+
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+
+            <thead>
+                <tr style="background: #f1f5f9;">
+                    <th style="padding: 14px;">Sale Reference</th>
+                    <th style="padding: 14px;">Date</th>
+                    <th style="padding: 14px;">Staff</th>
+                    <th style="padding: 14px;">Payment</th>
+                    <th style="padding: 14px;">Items</th>
+                    <th style="padding: 14px;">Total</th>
+                    <th style="padding: 14px;">Status</th>
+                    <th style="padding: 14px;">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for sale in sales %}
+
+                    <tr>
+                        <td style="padding: 14px; border-bottom: 1px solid #ddd;">
+                            {{ sale.reference }}
+                        </td>
+
+                        <td style="padding: 14px; border-bottom: 1px solid #ddd;">
+                            {{ sale.created_at|date:"d M Y, h:i A" }}
+                        </td>
+
+                        <td style="padding: 14px; border-bottom: 1px solid #ddd;">
+                            {{ sale.created_by|default:"Staff" }}
+                        </td>
+
+                        <td style="padding: 14px; border-bottom: 1px solid #ddd;">
+                            {{ sale.get_payment_method_display }}
+                        </td>
+
+                        <td style="padding: 14px; border-bottom: 1px solid #ddd;">
+                            {{ sale.items.count }}
+                        </td>
+
+                        <td style="padding: 14px; border-bottom: 1px solid #ddd;">
+                            ₦{{ sale.total_amount|floatformat:2 }}
+                        </td>
+
+                        <td style="padding: 14px; border-bottom: 1px solid #ddd;">
+                            {% if sale.status == "COMPLETED" %}
+                                <span style="color: #15803d; font-weight: bold;">
+                                    Completed
+                                </span>
+                            {% else %}
+                                <span style="color: #dc2626; font-weight: bold;">
+                                    Cancelled
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td style="padding: 14px; border-bottom: 1px solid #ddd;">
+                            <a
+                                href="{% url 'sales:checkout_success' sale.id %}"
+                                style="color: #2563eb; text-decoration: none; font-weight: bold;"
+                            >
+                                View Receipt
+                            </a>
+                        </td>
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="8" style="padding: 25px; text-align: center;">
+                            No sales transactions found.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <p style="margin-top: 20px; color: #64748b;">
+    Showing {{ page_obj.start_index }} to {{ page_obj.end_index }}
+    of {{ page_obj.paginator.count }} transactions.
+</p>
+
+{% if page_obj.paginator.num_pages > 1 %}
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px;">
+
+    <div>
+        {% if page_obj.has_previous %}
+            <a href="?search={{ search_query|urlencode }}&payment_method={{ payment_method }}&date={{ selected_date }}&page={{ page_obj.previous_page_number }}"
+               style="padding: 10px 16px; background: #e2e8f0; color: #1e293b; text-decoration: none; border-radius: 5px;">
+                Previous
+            </a>
+        {% endif %}
+    </div>
+
+    <span>
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    <div>
+        {% if page_obj.has_next %}
+            <a href="?search={{ search_query|urlencode }}&payment_method={{ payment_method }}&date={{ selected_date }}&page={{ page_obj.next_page_number }}"
+               style="padding: 10px 16px; background: #123b70; color: white; text-decoration: none; border-radius: 5px;">
+                Next
+            </a>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endif %}
+    </div>
+
+    <div style="margin-top: 25px;">
+        <a
+            href="{% url 'sales:pos_checkout' %}"
+            style="background: #123b70; color: white; padding: 12px 20px; text-decoration: none; border-radius: 6px;"
+        >
+            + New Sale
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
