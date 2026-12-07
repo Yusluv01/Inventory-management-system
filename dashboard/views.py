@@ -1,8 +1,9 @@
 from django.shortcuts import render
+from django.utils import timezone
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum, F
-
+from django.db.models import Sum, F, DecimalField, ExpressionWrapper
 from products.models import Product
+from sales.models import Sale
 from inventory.models import StockLevel
 
 
@@ -26,10 +27,29 @@ def dashboard_home(request):
         quantity_on_hand__lte=F("reorder_level")
     ).count()
 
+        # Calculate today's completed sales
+    today = timezone.localdate()
+
+    today_sales = Sale.objects.filter(
+        status="COMPLETED",
+        created_at__date=today
+    ).aggregate(
+        total=Sum(
+            ExpressionWrapper(
+                F("items__quantity") * F("items__unit_price"),
+                output_field=DecimalField(
+                    max_digits=12,
+                    decimal_places=2
+                )
+            )
+        )
+    )["total"] or 0
+
     context = {
         "total_products": total_products,
         "total_stock_units": total_stock_units,
         "low_stock_items": low_stock_items,
+        "today_sales": today_sales,
     }
 
     return render(
