@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="margin-bottom:25px;">
+    <h1>Purchase Report</h1>
+    <p style="color:#64748b;">
+        Review supplier purchases, received stock costs and outstanding orders.
+    </p>
+</div>
+
+<!-- Date Filters -->
+
+<div class="card" style="padding:20px; margin-bottom:25px;">
+
+    <h2 style="margin-bottom:15px;">Filter Purchases by Date</h2>
+
+    <form method="GET" style="
+        display:flex;
+        flex-wrap:wrap;
+        gap:15px;
+        align-items:end;
+    ">
+
+        <div>
+            <label for="start_date">Start Date</label>
+            <input
+                type="date"
+                id="start_date"
+                name="start_date"
+                value="{{ start_date|date:'Y-m-d' }}"
+                style="display:block; padding:10px; margin-top:6px;"
+            >
+        </div>
+
+        <div>
+            <label for="end_date">End Date</label>
+            <input
+                type="date"
+                id="end_date"
+                name="end_date"
+                value="{{ end_date|date:'Y-m-d' }}"
+                style="display:block; padding:10px; margin-top:6px;"
+            >
+        </div>
+
+        <button type="submit" style="
+            padding:11px 22px;
+            background:#2563eb;
+            color:white;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+        ">
+            Apply Filter
+        </button>
+
+        <a href="{% url 'reports:purchase_report' %}" style="
+            padding:11px 22px;
+            background:#e2e8f0;
+            color:#1e293b;
+            border-radius:6px;
+            text-decoration:none;
+        ">
+            Clear Filter
+        </a>
+
+    </form>
+</div>
+
+<!-- Summary Cards -->
+
+<div style="
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
+    margin-bottom:30px;
+">
+
+    <div class="card" style="padding:20px;">
+        <p>Total Received Value</p>
+        <h2>₦{{ total_received_value|floatformat:2 }}</h2>
+    </div>
+
+    <div class="card" style="padding:20px;">
+        <p>Total Purchase Orders</p>
+        <h2>{{ total_orders }}</h2>
+    </div>
+
+    <div class="card" style="padding:20px;">
+        <p>Fully Received</p>
+        <h2>{{ fully_received }}</h2>
+    </div>
+
+    <div class="card" style="padding:20px;">
+        <p>Partially Received</p>
+        <h2>{{ partially_received }}</h2>
+    </div>
+
+    <div class="card" style="padding:20px;">
+        <p>Pending Orders</p>
+        <h2>{{ pending_orders }}</h2>
+    </div>
+
+</div>
+
+<!-- Daily Purchase Breakdown -->
+
+<div class="card" style="padding:20px;">
+
+    <h2 style="margin-bottom:20px;">Daily Purchase Breakdown</h2>
+
+    <div style="overflow-x:auto;">
+
+        <table style="width:100%; border-collapse:collapse;">
+
+            <thead>
+                <tr style="text-align:left; border-bottom:1px solid #e2e8f0;">
+                    <th style="padding:12px;">Purchase Date</th>
+                    <th style="padding:12px;">Orders</th>
+                    <th style="padding:12px;">Received Value</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for purchase in daily_purchases %}
+
+                <tr style="border-bottom:1px solid #e2e8f0;">
+
+                    <td style="padding:12px;">
+                        {{ purchase.purchase_date|date:"d M Y" }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ purchase.orders }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        ₦{{ purchase.received_value|floatformat:2 }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="3" style="padding:20px; text-align:center;">
+                        No received purchases recorded for this period.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

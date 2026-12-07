@@ -109,11 +109,12 @@ def create_sale(items, payment_method, user=None):
         quantity = item["quantity"]
 
         SaleItem.objects.create(
-            sale=sale,
-            variant=variant,
-            quantity=quantity,
-            unit_price=variant.selling_price,
-        )
+        sale=sale,
+        variant=variant,
+        quantity=quantity,
+        unit_price=variant.selling_price,
+        cost_price=variant.cost_price
+    )
 
         adjust_stock(
             variant_id=variant.id,

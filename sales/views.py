@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
 from products.models import ProductVariant
 from inventory.models import StockLevel
-from django.db.models import Q
+from django.db.models import Q, Sum, ExpressionWrapper, F, DecimalField
 from django.utils.dateparse import parse_date
 from django.core.paginator import Paginator
 
@@ -174,5 +174,73 @@ def sales_history(request):
     return render(
         request,
         "sales/sales_history.html",
+        context
+    )
+
+
+@login_required
+def profit_report(request):
+
+    if not request.user.is_staff:
+        return render(request, "403.html", status=403)
+
+    start_date = parse_date(request.GET.get("start_date", ""))
+    end_date = parse_date(request.GET.get("end_date", ""))
+
+    completed_sales = Sale.objects.filter(status="COMPLETED")
+
+    if start_date:
+        completed_sales = completed_sales.filter(
+            created_at__date__gte=start_date
+        )
+
+    if end_date:
+        completed_sales = completed_sales.filter(
+            created_at__date__lte=end_date
+        )
+
+    totals = completed_sales.aggregate(
+        revenue=Sum(
+            ExpressionWrapper(
+                F("items__quantity") * F("items__unit_price"),
+                output_field=DecimalField(
+                    max_digits=12,
+                    decimal_places=2
+                )
+            )
+        ),
+        cost=Sum(
+            ExpressionWrapper(
+                F("items__quantity") * F("items__cost_price"),
+                output_field=DecimalField(
+                    max_digits=12,
+                    decimal_places=2
+                )
+            )
+        ),
+    )
+
+    total_revenue = totals["revenue"] or 0
+    total_cost = totals["cost"] or 0
+
+    gross_profit = total_revenue - total_cost
+
+    profit_margin = (
+        (gross_profit / total_revenue) * 100
+        if total_revenue else 0
+    )
+
+    context = {
+        "total_revenue": total_revenue,
+        "total_cost": total_cost,
+        "gross_profit": gross_profit,
+        "profit_margin": profit_margin,
+        "start_date": start_date,
+        "end_date": end_date,
+    }
+
+    return render(
+        request,
+        "reports/profit_report.html",
         context
     )
