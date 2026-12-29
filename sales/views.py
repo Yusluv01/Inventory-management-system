@@ -8,12 +8,15 @@ from inventory.models import StockLevel
 from django.db.models import Q, Sum, ExpressionWrapper, F, DecimalField
 from django.utils.dateparse import parse_date
 from django.core.paginator import Paginator
+from accounts.decorators import role_required
+
 
 from .models import Sale
 from .services import create_sale
 
 
 @login_required
+@role_required("Cashier")
 def pos_checkout(request):
 
     if not request.user.is_staff:
@@ -90,6 +93,7 @@ def pos_checkout(request):
     return render(request, "sales/pos_checkout.html", context)
 
 @login_required
+@role_required("Cashier")
 def checkout_success(request, sale_id):
 
     if not request.user.is_staff:
@@ -113,6 +117,7 @@ def checkout_success(request, sale_id):
     )
 
 @login_required
+@role_required("Cashier")
 def sales_history(request):
 
     if not request.user.is_staff:

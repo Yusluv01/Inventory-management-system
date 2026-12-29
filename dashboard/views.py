@@ -1,13 +1,14 @@
 from django.shortcuts import render
 from django.utils import timezone
+from accounts.decorators import role_required
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum, F, DecimalField, ExpressionWrapper
 from products.models import Product
 from sales.models import Sale
 from inventory.models import StockLevel
 
-
 @login_required
+@role_required("Cashier", "Inventory Manager")
 def dashboard_home(request):
 
     # Count active products

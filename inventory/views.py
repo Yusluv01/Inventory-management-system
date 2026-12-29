@@ -1,6 +1,7 @@
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required
+from accounts.decorators import role_required
 from django.core.exceptions import ValidationError
 from django.shortcuts import render, redirect
 from django.db.models import F
@@ -11,7 +12,7 @@ from .services import adjust_stock
 
 
 @login_required
-@user_passes_test(lambda user: user.is_staff, login_url="/admin/login/")
+@role_required("Inventory Manager")
 def stock_list(request):
 
     form = StockAdjustmentForm()

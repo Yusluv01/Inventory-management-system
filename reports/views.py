@@ -18,9 +18,9 @@ from purchases.models import Purchase
 @login_required
 def sales_report(request):
 
-    if not request.user.is_staff:
+    if not request.user.is_superuser:
         return render(request, "403.html", status=403)
-
+    
     today = timezone.localdate()
 
     start_date = parse_date(request.GET.get("start_date", ""))

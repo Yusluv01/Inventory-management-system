@@ -1,6 +1,6 @@
-
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from accounts.decorators import role_required
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Sum
@@ -11,11 +11,9 @@ from .services import process_return, process_refund
 
 
 @login_required
+@role_required("Cashier")
 def returns_page(request):
-
-    if not request.user.is_staff:
-        return render(request, "403.html", status=403)
-
+    
     sale = None
     return_record = None
     sale_items = []

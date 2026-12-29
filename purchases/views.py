@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from accounts.decorators import role_required
 from django.contrib import messages
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Sum
@@ -11,10 +12,8 @@ from .models import Purchase
 
 
 @login_required
+@role_required("Inventory Manager")
 def purchase_list(request):
-    if not request.user.is_staff:
-        messages.error(request, "You do not have permission to access purchases.")
-        return redirect("admin:login")
 
     purchases = (
         Purchase.objects
@@ -42,10 +41,8 @@ def purchase_list(request):
 
 
 @login_required
+@role_required("Inventory Manager")
 def create_purchase(request):
-    if not request.user.is_staff:
-        messages.error(request, "You do not have permission to create purchases.")
-        return redirect("admin:login")
 
     if request.method == "POST":
         form = PurchaseForm(request.POST)
@@ -100,13 +97,8 @@ def create_purchase(request):
     )
 
 @login_required
+@role_required("Inventory Manager")
 def purchase_detail(request, purchase_id):
-    if not request.user.is_staff:
-        messages.error(
-            request,
-            "You do not have permission to view purchases."
-        )
-        return redirect("admin:login")
 
     purchase = get_object_or_404(
         Purchase.objects

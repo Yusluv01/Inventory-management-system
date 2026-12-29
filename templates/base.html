@@ -119,7 +119,30 @@
 
         <nav class="nav-links">
 
-            <a href="{% url 'dashboard:home' %}">Dashboard</a>
+            {% if user.is_superuser or is_cashier or is_inventory_manager %}
+        <a href="{% url 'dashboard:home' %}">Dashboard</a>
+    {% endif %}
+
+    {% if user.is_superuser or is_inventory_manager %}
+        <a href="{% url 'inventory:stock_list' %}">Inventory</a>
+        <a href="{% url 'purchases:purchase_list' %}">Purchases</a>
+        <a href="/admin/">Products & Suppliers</a>
+    {% endif %}
+
+    {% if user.is_superuser or is_cashier %}
+        <a href="{% url 'sales:pos_checkout' %}">POS Checkout</a>
+        <a href="{% url 'sales:sales_history' %}">Sales History</a>
+        <a href="{% url 'returns_app:returns_page' %}">Returns</a>
+    {% endif %}
+
+    {% if user.is_superuser %}
+        <a href="{% url 'reports:sales_report' %}">Sales Report</a>
+        <a href="{% url 'reports:profit_report' %}">Profit Report</a>
+        <a href="{% url 'reports:purchase_report' %}">Purchase Report</a>
+        <a href="/admin/">Administration</a>
+    {% endif %}
+
+            <!-- <a href="{% url 'dashboard:home' %}">Dashboard</a>
 
             <a href="{% url 'inventory:stock_list' %}">Inventory</a>
 
@@ -137,7 +160,12 @@
 
             <a href="{% url 'reports:purchase_report' %}">Purchase Report</a>
 
-            <a href="/admin/">Administration</a>
+            <a href="/admin/">Administration</a> -->
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
 
         </nav>
 
