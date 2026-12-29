@@ -17,10 +17,9 @@ from purchases.models import Purchase
 
 @login_required
 def sales_report(request):
-
     if not request.user.is_superuser:
         return render(request, "403.html", status=403)
-    
+
     today = timezone.localdate()
 
     start_date = parse_date(request.GET.get("start_date", ""))
@@ -91,8 +90,7 @@ def sales_report(request):
 
 @login_required
 def purchase_report(request):
-
-    if not request.user.is_staff:
+    if not request.user.is_superuser:
         return render(request, "403.html", status=403)
 
     start_date = parse_date(request.GET.get("start_date", ""))
@@ -168,10 +166,10 @@ def purchase_report(request):
 
     return render(request, "reports/purchase_report.html", context)
 
+
 @login_required
 def profit_report(request):
-
-    if not request.user.is_staff:
+    if not request.user.is_superuser:
         return render(request, "403.html", status=403)
 
     start_date = parse_date(request.GET.get("start_date", ""))
