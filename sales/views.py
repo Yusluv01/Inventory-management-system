@@ -18,11 +18,6 @@ from .services import create_sale
 @login_required
 @role_required("Cashier")
 def pos_checkout(request):
-
-    if not request.user.is_staff:
-        messages.error(request, "You do not have permission to access the POS.")
-        return redirect("dashboard:home")
-
     variants = (
         StockLevel.objects
         .select_related("variant", "variant__product")
@@ -119,14 +114,6 @@ def checkout_success(request, sale_id):
 @login_required
 @role_required("Cashier")
 def sales_history(request):
-
-    if not request.user.is_staff:
-        messages.error(
-            request,
-            "You do not have permission to view sales history."
-        )
-        return redirect("dashboard:home")
-
     sales = (
         Sale.objects
         .select_related("created_by")
